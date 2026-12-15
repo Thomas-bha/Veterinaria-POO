@@ -4,7 +4,6 @@ import javax.swing.*; // COMPONENTES GRAFICOS
 import java.awt.*;    // LAYOUT
 import java.awt.event.ActionListener; // CLICK DE LOS BOTONES
 import java.time.LocalDate;
-import java.util.List;
 
 public class VCliente extends JFrame 
 {
@@ -87,62 +86,42 @@ public class VCliente extends JFrame
         JOptionPane.showMessageDialog(this, mensaje, titulo, icono);
     }
 
-    public static void mostrarClientes(Component ventanaPadre, List<MCliente> clientes)
+    public String getIdTexto()
     {
-        if (clientes.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                    ventanaPadre,
-                    "No existen clientes registrados",
-                    "Lista de clientes",
-                    JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
-
-        StringBuilder datos = new StringBuilder();
-        for (int i = 0; i < clientes.size(); i++) {
-            MCliente cliente = clientes.get(i);
-            datos.append("Cédula: ").append(cliente.getCedula()).append('\n');
-            datos.append("Nombre: ").append(cliente.getNombre()).append('\n');
-            datos.append("Fecha de registro: ")
-                    .append(cliente.getFechaRegistro())
-                    .append("\n----------------------\n");
-        }
-
-        JOptionPane.showMessageDialog(
-                ventanaPadre,
-                datos.toString(),
-                "Lista de clientes",
-                JOptionPane.INFORMATION_MESSAGE);
+        return txtId.getText().trim();
     }
-    
+    public String getRegistroTexto()
+    {
+        return txtRegistro.getText().trim();
+    }
     public int getId() // TOMO EL VALOR DEL CAMPO CEDULA 
     {
-        return Integer.parseInt(txtId.getText());
+        return Integer.parseInt(txtId.getText().trim());
     }
     public String getCedula() 
     {
-        return txtCedula.getText();
+        return txtCedula.getText().trim();
     }
     public LocalDate getRegistro() 
     {
-        return LocalDate.parse(txtRegistro.getText());
+        return LocalDate.parse(txtRegistro.getText().trim());
     }
 
     public String getNombre() // TOMO VALOR CAMPO NOMBRE
     {
-        return txtNombre.getText();
+        return txtNombre.getText().trim();
     }
     public String getTelefono()
     {
-        return txtTelefono.getText();
+        return txtTelefono.getText().trim();
     }
     public String getCorreo()
     {
-        return txtCorreo.getText();
+        return txtCorreo.getText().trim();
     }
     public String getDireccion()
     {
-        return txtDireccion.getText();
+        return txtDireccion.getText().trim();
     }
     
     

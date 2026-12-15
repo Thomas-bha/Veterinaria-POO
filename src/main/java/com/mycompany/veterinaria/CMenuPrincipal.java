@@ -1,104 +1,132 @@
 package com.mycompany.veterinaria;
 
-import javax.swing.*;
-import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import javax.swing.JOptionPane;
 
+/**
+ * Controlador del menú principal: dueño de las listas en memoria y enrutador MVC.
+ */
 public class CMenuPrincipal implements ActionListener {
-    private VMenuPrincipal vista;
-    private ArrayList<MCliente> listaClientes;
-    private ArrayList<MVeterinario> listaVeterinarios;
+
+    private final VMenuPrincipal vista;
+    private final ArrayList<MCliente> listaClientes;
+    private final ArrayList<MVeterinario> listaVeterinarios;
+    private final ArrayList<MMascota> listaMascotas;
+    private final ArrayList<MProducto> listaProductos;
+    private final ArrayList<MAtencionAmbulatoria> listaAtenciones;
+
+    private final CCliente cCliente;
+    private final CVeterinario cVeterinario;
+    private final CMascota cMascota;
+    private final CProducto cProducto;
+    private final CAtencionAmbulatoria cAtencion;
 
     public CMenuPrincipal(VMenuPrincipal vista) {
         this.vista = vista;
-        listaClientes = new ArrayList<>();
-        listaVeterinarios = new ArrayList<>();
+        this.listaClientes = new ArrayList<>();
+        this.listaVeterinarios = new ArrayList<>();
+        this.listaMascotas = new ArrayList<>();
+        this.listaProductos = new ArrayList<>();
+        this.listaAtenciones = new ArrayList<>();
+
+        this.cCliente = new CCliente(listaClientes);
+        this.cVeterinario = new CVeterinario(listaVeterinarios);
+        this.cMascota = new CMascota(listaMascotas);
+        this.cProducto = new CProducto(listaProductos);
+        this.cAtencion = new CAtencionAmbulatoria(listaAtenciones);
 
         vista.salir.addActionListener(this);
+        vista.acercaDe.addActionListener(this);
+
+        // Clientes
         vista.ingresoClientes.addActionListener(this);
         vista.eliminarClientes.addActionListener(this);
-        vista.listarClientesIndividual.addActionListener(this);
         vista.listarClientesGeneral.addActionListener(this);
-        vista.acercaDe.addActionListener(this);
-        
-        //Veterinarios
+
+        // Veterinarios
         vista.ingresoVeterinarios.addActionListener(this);
+        vista.eliminarVeterinarios.addActionListener(this);
         vista.listarVeterinariosGeneral.addActionListener(this);
-        //Mascota
+
+        // Mascotas
         vista.ingresoMascota.addActionListener(this);
-        //AtencionAmbulatoria
-        vista.ingresoAtenciones.addActionListener(this);
-        //Producto
+        vista.eliminarMascota.addActionListener(this);
+        vista.listarMascotaGeneral.addActionListener(this);
+
+        // Productos
         vista.ingresoProducto.addActionListener(this);
+        vista.eliminarProducto.addActionListener(this);
+        vista.listarProductoGeneral.addActionListener(this);
+
+        // Atenciones Ambulatorias
+        vista.ingresoAtenciones.addActionListener(this);
+        vista.eliminarAtenciones.addActionListener(this);
+        vista.listarAtencionesGeneral.addActionListener(this);
     }
 
-    public void actionPerformed(ActionEvent e) // METODO PARA IMPLEMENTAR ActionListener
-    {
-        // MENU ARCHIVO
-        if (e.getSource() == vista.salir) {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        Object fuente = e.getSource();
+
+        // Archivo
+        if (fuente == vista.salir) {
             System.exit(0);
         }
 
-        // MENU CLIENTES
-        if (e.getSource() == vista.ingresoClientes) {
-            MCliente modeloCliente = new MCliente();
-            VCliente vistaCliente = new VCliente();
-            new CCliente(modeloCliente, vistaCliente, listaClientes);
+        // Clientes
+        if (fuente == vista.ingresoClientes) {
+            cCliente.abrirIngreso();
+        } else if (fuente == vista.eliminarClientes) {
+            cCliente.abrirEliminar();
+        } else if (fuente == vista.listarClientesGeneral) {
+            cCliente.abrirListadoGeneral(vista);
         }
 
-        if (e.getSource() == vista.eliminarClientes) {
-
+        // Veterinarios
+        if (fuente == vista.ingresoVeterinarios) {
+            cVeterinario.abrirIngreso();
+        } else if (fuente == vista.eliminarVeterinarios) {
+            cVeterinario.abrirEliminar();
+        } else if (fuente == vista.listarVeterinariosGeneral) {
+            cVeterinario.abrirListadoGeneral(vista);
         }
 
-        if (e.getSource() == vista.listarClientesIndividual) {
-
+        // Mascotas
+        if (fuente == vista.ingresoMascota) {
+            cMascota.abrirIngreso();
+        } else if (fuente == vista.eliminarMascota) {
+            cMascota.abrirEliminar();
+        } else if (fuente == vista.listarMascotaGeneral) {
+            cMascota.abrirListadoGeneral(vista);
         }
 
-        if (e.getSource() == vista.listarClientesGeneral) {
-            new CCliente(listaClientes).listarClientes(vista);
+        // Productos
+        if (fuente == vista.ingresoProducto) {
+            cProducto.abrirIngreso();
+        } else if (fuente == vista.eliminarProducto) {
+            cProducto.abrirEliminar();
+        } else if (fuente == vista.listarProductoGeneral) {
+            cProducto.abrirListadoGeneral(vista);
         }
 
-        if (e.getSource() == vista.ingresoVeterinarios) {
-            MVeterinario modeloVeterinario = new MVeterinario();
-            VVeterinario vistaVeterinario = new VVeterinario();
-            new CVeterinario(modeloVeterinario, vistaVeterinario, listaVeterinarios);
+        // Atenciones Ambulatorias
+        if (fuente == vista.ingresoAtenciones) {
+            cAtencion.abrirIngreso();
+        } else if (fuente == vista.eliminarAtenciones) {
+            cAtencion.abrirEliminar();
+        } else if (fuente == vista.listarAtencionesGeneral) {
+            cAtencion.abrirListadoGeneral(vista);
         }
 
-        if (e.getSource() == vista.listarVeterinariosGeneral) {
-            VVeterinario.mostrarVeterinarios(vista, listaVeterinarios);
-        }
-
-                // MENU MASCOTA
-        if (e.getSource() == vista.ingresoMascota) {
-            // INSTNACIA UN MODELO
-            MMascota modeloMascota = new MMascota();
-            // INSTANCIA UNA VISTA
-            VMascota vistaMascota =new VMascota();
-            // INSTANCIA UN CONTROLADOR RECIBIENDO LOS DOS
-            CMascota controladorMascota =new CMascota(modeloMascota, vistaMascota);
-        }
-                // MENU ATENCIONES
-        if (e.getSource() == vista.ingresoAtenciones) {
-            // INSTNACIA UN MODELO
-            MAtencionAmbulatoria modeloAtenciones = new MAtencionAmbulatoria();
-            // INSTANCIA UNA VISTA
-            VAtencionAmbulatoria vistaAtenciones =new VAtencionAmbulatoria();
-            // INSTANCIA UN CONTROLADOR RECIBIENDO LOS DOS
-            CAtencionAmbulatoria controladorAtenciones =new CAtencionAmbulatoria(modeloAtenciones, vistaAtenciones);
-        }
-        if (e.getSource() == vista.ingresoProducto) {
-            MProducto modeloProducto = new MProducto();
-            VProducto vistaProducto = new VProducto();
-            new CProducto(modeloProducto, vistaProducto);
-        }
-        // MENU ACERCA DE...
-        if (e.getSource() == vista.acercaDe) {
+        // Ayuda
+        if (fuente == vista.acercaDe) {
             String mensajeAcercaDe = "*** Veterinaria POO ***\n"
                     + "Desarrollado por: Thomas Loor \n"
                     + "UPS - 2026";
             JOptionPane.showMessageDialog(vista, mensajeAcercaDe,
-                    "Acerca de", JOptionPane.INFORMATION_MESSAGE); // 0: Alerta 1: Información
+                    "Acerca de", JOptionPane.INFORMATION_MESSAGE);
         }
-
-    }}
+    }
+}

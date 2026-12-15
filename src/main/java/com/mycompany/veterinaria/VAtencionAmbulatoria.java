@@ -70,6 +70,10 @@ public class VAtencionAmbulatoria extends JFrame {
         setVisible(true); 
     }
 
+    public String getIdAtencionTexto() {
+        return txtIdAtencion.getText().trim();
+    }
+
     public int getIdAtencion() {
         String id = txtIdAtencion.getText().trim();
         if (id == null || id.isEmpty()) {
@@ -129,6 +133,10 @@ public class VAtencionAmbulatoria extends JFrame {
 
     public void mostrarMensaje(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
+    }
+
+    public void mostrarMensaje(String mensaje, String titulo, int tipo) {
+        JOptionPane.showMessageDialog(this, mensaje, titulo, tipo);
     }
 
     public void clickBotonGrabar(ActionListener listener) {

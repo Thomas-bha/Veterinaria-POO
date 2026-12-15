@@ -1,68 +1,181 @@
 package com.mycompany.veterinaria;
 
 import java.awt.Component;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 
+/**
+ * Controlador único para ingreso, eliminación y listado general de clientes.
+ */
 public class CCliente {
 
-    private MCliente modelo;
-    private VCliente vista;
-    private ArrayList<MCliente> listaClientes;
-
-    public CCliente(MCliente modelo, VCliente vista, ArrayList<MCliente> listaClientes) {
-        this.modelo = modelo;
-        this.vista = vista;
-        this.listaClientes = listaClientes;
-
-        vista.clickBotonGrabar(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                int resultado = modelo.validarCedula(vista.getCedula());
-                if (resultado != 0) {
-                    vista.mostrarMensaje(resultado, "Validación", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-
-                grabarDatos();
-                vista.mostrarMensaje(0, "Mensaje", JOptionPane.INFORMATION_MESSAGE);
-                vista.dispose();
-            }
-        });
-
-        vista.clickBotonCerrar(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                vista.dispose();
-            }
-        });
-    }
+    private final ArrayList<MCliente> listaClientes;
 
     public CCliente(ArrayList<MCliente> listaClientes) {
         this.listaClientes = listaClientes;
     }
 
-    public void listarClientes(Component ventanaPadre) {
-        VCliente.mostrarClientes(ventanaPadre, listaClientes);
+    public CCliente(MCliente modelo, VCliente vista, ArrayList<MCliente> listaClientes) {
+        this.listaClientes = listaClientes;
+        configurarIngreso(vista);
     }
 
-    private void grabarDatos() {
-        modelo.setCedula(vista.getCedula());
-        modelo.setNombre(vista.getNombre());
-        modelo.setDireccion(vista.getDireccion());
-        modelo.setCorreo(vista.getCorreo());
-        modelo.setTelefono(vista.getTelefono());
-        modelo.setFechaRegistro(LocalDate.now());
-        listaClientes.add(modelo);
-        vista.setCedula("");
-        vista.setNombre("");
-        vista.setDireccion("");
-        vista.setCorreo("");
-        vista.setTelefono("");
-        vista.setRegistro("");
-        vista.setId("");
+    public CCliente(MCliente modelo, VCliente vista) {
+        this(modelo, vista, new ArrayList<>());
+    }
+
+    public void abrirIngreso() {
+        configurarIngreso(new VCliente());
+    }
+
+    private void configurarIngreso(VCliente vista) {
+        vista.clickBotonGrabar(e -> {
+            if (vista.getNombre().isEmpty()) {
+                vista.mostrarMensaje(
+                        "Debe ingresar el nombre del cliente",
+                        "Validación",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            MCliente nuevo = new MCliente();
+            int resultado = nuevo.validarCedula(vista.getCedula());
+            if (resultado != 0) {
+                vista.mostrarMensaje(resultado, "Validación", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            int idPersona = 0;
+            String idTexto = vista.getIdTexto();
+            if (!idTexto.isEmpty()) {
+                try {
+                    idPersona = Integer.parseInt(idTexto);
+                } catch (NumberFormatException ex) {
+                    vista.mostrarMensaje(
+                            "El ID debe ser un número entero válido.",
+                            "Validación",
+                            JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+            }
+
+            LocalDate fechaRegistro = LocalDate.now();
+            String registroTexto = vista.getRegistroTexto();
+            if (!registroTexto.isEmpty()) {
+                try {
+                    fechaRegistro = LocalDate.parse(registroTexto);
+                } catch (DateTimeParseException ex) {
+                    vista.mostrarMensaje(
+                            "La fecha de registro debe tener formato AAAA-MM-DD.",
+                            "Validación",
+                            JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+            }
+
+            nuevo.setIdPersona(idPersona);
+            nuevo.setCedula(vista.getCedula());
+            nuevo.setNombre(vista.getNombre());
+            nuevo.setDireccion(vista.getDireccion());
+            nuevo.setCorreo(vista.getCorreo());
+            nuevo.setTelefono(vista.getTelefono());
+            nuevo.setFechaRegistro(fechaRegistro);
+            listaClientes.add(nuevo);
+
+            vista.mostrarMensaje(0, "Mensaje", JOptionPane.INFORMATION_MESSAGE);
+            vista.dispose();
+        });
+
+        vista.clickBotonCerrar(e -> vista.dispose());
+    }
+
+    public void abrirEliminar() {
+        VClienteEliminar vistaEliminar = new VClienteEliminar();
+        final MCliente[] encontrado = {null};
+
+        vistaEliminar.agregarKeyListenerClave(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() != KeyEvent.VK_ENTER) {
+                    return;
+                }
+
+                String cedula = vistaEliminar.getCedula();
+                encontrado[0] = null;
+                vistaEliminar.habilitarEliminar(false);
+
+                if (cedula.isEmpty()) {
+                    vistaEliminar.mostrarMensaje(
+                            "Ingrese una cédula.",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE);
+                    vistaEliminar.limpiarCampos();
+                    return;
+                }
+
+                for (MCliente cliente : listaClientes) {
+                    if (cedula.equals(cliente.getCedula())) {
+                        encontrado[0] = cliente;
+                        break;
+                    }
+                }
+
+                if (encontrado[0] != null) {
+                    vistaEliminar.mostrarDatos(encontrado[0]);
+                    vistaEliminar.habilitarEliminar(true);
+                } else {
+                    vistaEliminar.mostrarMensaje(
+                            "No se encontró un cliente con esa cédula.",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE);
+                    vistaEliminar.limpiarCampos();
+                    vistaEliminar.habilitarEliminar(false);
+                }
+            }
+        });
+
+        vistaEliminar.clickBotonEliminar(e -> {
+            if (encontrado[0] == null) {
+                return;
+            }
+            int opcion = vistaEliminar.confirmarEliminacion(
+                    "¿Está seguro de que desea eliminar al cliente " + encontrado[0].getNombre() + "?");
+            if (opcion == JOptionPane.YES_OPTION) {
+                listaClientes.remove(encontrado[0]);
+                encontrado[0] = null;
+                vistaEliminar.mostrarMensaje(
+                        "Cliente eliminado con éxito.",
+                        "Éxito",
+                        JOptionPane.INFORMATION_MESSAGE);
+                vistaEliminar.limpiarCampos();
+                vistaEliminar.habilitarEliminar(false);
+            } else {
+                vistaEliminar.mostrarMensaje(
+                        "Eliminación cancelada",
+                        "Información",
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+
+        vistaEliminar.clickBotonCerrar(e -> vistaEliminar.dispose());
+        vistaEliminar.setVisible(true);
+    }
+
+    public void abrirListadoGeneral(Component ventanaPadre) {
+        if (listaClientes.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    ventanaPadre,
+                    "No existen clientes registrados.",
+                    "Listado General",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        VClienteGeneral vistaGeneral = new VClienteGeneral(listaClientes);
+        vistaGeneral.clickBotonCerrar(e -> vistaGeneral.dispose());
+        vistaGeneral.setVisible(true);
     }
 }

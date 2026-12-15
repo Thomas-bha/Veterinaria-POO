@@ -148,6 +148,10 @@ public class VMascota extends JFrame {
         JOptionPane.showMessageDialog(this, mensaje);
     }
 
+    public void mostrarMensaje(String mensaje, String titulo, int tipo) {
+        JOptionPane.showMessageDialog(this, mensaje, titulo, tipo);
+    }
+
     public void clickBotonGrabar(ActionListener listener) {
         btnGrabar.addActionListener(listener);
     }
