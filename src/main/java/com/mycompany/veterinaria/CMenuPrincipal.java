@@ -2,6 +2,11 @@ package com.mycompany.veterinaria;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 
@@ -9,6 +14,13 @@ import javax.swing.JOptionPane;
  * Controlador del menú principal: dueño de las listas en memoria y enrutador MVC.
  */
 public class CMenuPrincipal implements ActionListener {
+
+    private static final String DIR_ARCHIVOS = "ArchivosClinica";
+    private static final String PATH_CLIENTES = DIR_ARCHIVOS + File.separator + "Clientes.obj";
+    private static final String PATH_VETERINARIOS = DIR_ARCHIVOS + File.separator + "Veterinarios.obj";
+    private static final String PATH_MASCOTAS = DIR_ARCHIVOS + File.separator + "Mascotas.obj";
+    private static final String PATH_PRODUCTOS = DIR_ARCHIVOS + File.separator + "Productos.obj";
+    private static final String PATH_ATENCIONES = DIR_ARCHIVOS + File.separator + "Atenciones.obj";
 
     private final VMenuPrincipal vista;
     private final ArrayList<MCliente> listaClientes;
@@ -30,6 +42,8 @@ public class CMenuPrincipal implements ActionListener {
         this.listaMascotas = new ArrayList<>();
         this.listaProductos = new ArrayList<>();
         this.listaAtenciones = new ArrayList<>();
+
+        cargarDatos();
 
         this.cCliente = new CCliente(listaClientes);
         this.cVeterinario = new CVeterinario(listaVeterinarios);
@@ -127,6 +141,28 @@ public class CMenuPrincipal implements ActionListener {
                     + "UPS - 2026";
             JOptionPane.showMessageDialog(vista, mensajeAcercaDe,
                     "Acerca de", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    private void cargarDatos() {
+        cargarLista(PATH_CLIENTES, listaClientes);
+        cargarLista(PATH_VETERINARIOS, listaVeterinarios);
+        cargarLista(PATH_MASCOTAS, listaMascotas);
+        cargarLista(PATH_PRODUCTOS, listaProductos);
+        cargarLista(PATH_ATENCIONES, listaAtenciones);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> void cargarLista(String ruta, ArrayList<T> destino) {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(ruta))) {
+            Object obj = ois.readObject();
+            if (obj instanceof ArrayList<?>) {
+                destino.addAll((ArrayList<T>) obj);
+            }
+        } catch (FileNotFoundException ex) {
+            // Primera ejecución: el archivo aún no existe, la lista permanece vacía.
+        } catch (IOException | ClassNotFoundException ex) {
+            System.err.println("Error al cargar " + ruta + ": " + ex.getMessage());
         }
     }
 }

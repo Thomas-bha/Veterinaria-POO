@@ -4,11 +4,14 @@
  */
 package com.mycompany.veterinaria;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
 
-public class MVenta {
+public class MVenta implements Serializable {
+
+    private static final long serialVersionUID = 1L;
  
     
     private int idVenta;

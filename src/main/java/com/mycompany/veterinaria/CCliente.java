@@ -3,6 +3,10 @@ package com.mycompany.veterinaria;
 import java.awt.Component;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -12,6 +16,9 @@ import javax.swing.JOptionPane;
  * Controlador único para ingreso, eliminación y listado general de clientes.
  */
 public class CCliente {
+
+    private static final String DIR_ARCHIVOS = "ArchivosClinica";
+    private static final String PATH_ARCHIVO = DIR_ARCHIVOS + File.separator + "Clientes.obj";
 
     private final ArrayList<MCliente> listaClientes;
 
@@ -85,6 +92,7 @@ public class CCliente {
             nuevo.setTelefono(vista.getTelefono());
             nuevo.setFechaRegistro(fechaRegistro);
             listaClientes.add(nuevo);
+            guardarDatos();
 
             vista.mostrarMensaje(0, "Mensaje", JOptionPane.INFORMATION_MESSAGE);
             vista.dispose();
@@ -146,6 +154,7 @@ public class CCliente {
                     "¿Está seguro de que desea eliminar al cliente " + encontrado[0].getNombre() + "?");
             if (opcion == JOptionPane.YES_OPTION) {
                 listaClientes.remove(encontrado[0]);
+                guardarDatos();
                 encontrado[0] = null;
                 vistaEliminar.mostrarMensaje(
                         "Cliente eliminado con éxito.",
@@ -177,5 +186,17 @@ public class CCliente {
         VClienteGeneral vistaGeneral = new VClienteGeneral(listaClientes);
         vistaGeneral.clickBotonCerrar(e -> vistaGeneral.dispose());
         vistaGeneral.setVisible(true);
+    }
+
+    private void guardarDatos() {
+        File directorio = new File(DIR_ARCHIVOS);
+        if (!directorio.exists()) {
+            directorio.mkdirs();
+        }
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(PATH_ARCHIVO))) {
+            oos.writeObject(listaClientes);
+        } catch (IOException ex) {
+            System.err.println("Error al guardar " + PATH_ARCHIVO + ": " + ex.getMessage());
+        }
     }
 }

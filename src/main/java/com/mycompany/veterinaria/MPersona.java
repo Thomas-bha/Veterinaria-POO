@@ -5,10 +5,14 @@
  */
 package com.mycompany.veterinaria;
 
+import java.io.Serializable;
+
 /**
 
  */
-public class MPersona {
+public class MPersona implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private int Id;
     private String cedula;

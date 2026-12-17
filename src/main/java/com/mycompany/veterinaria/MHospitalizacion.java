@@ -4,12 +4,15 @@
  */
 package com.mycompany.veterinaria;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
 /**
 
  */
-public class MHospitalizacion {
+public class MHospitalizacion implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private int idHospitalizacion;
     private LocalDate fechaIngreso;
     private LocalDate fechaAlta;

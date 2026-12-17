@@ -3,6 +3,10 @@ package com.mycompany.veterinaria;
 import java.awt.Component;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -12,6 +16,9 @@ import javax.swing.JOptionPane;
  * Controlador único para ingreso, eliminación y listado general de atenciones ambulatorias.
  */
 public class CAtencionAmbulatoria {
+
+    private static final String DIR_ARCHIVOS = "ArchivosClinica";
+    private static final String PATH_ARCHIVO = DIR_ARCHIVOS + File.separator + "Atenciones.obj";
 
     private final ArrayList<MAtencionAmbulatoria> listaAtenciones;
 
@@ -97,6 +104,7 @@ public class CAtencionAmbulatoria {
             nueva.setVeterinario(veterinario);
 
             listaAtenciones.add(nueva);
+            guardarDatos();
             vista.mostrarMensaje("Guardado correctamente", "Mensaje", JOptionPane.INFORMATION_MESSAGE);
             vista.dispose();
         });
@@ -169,6 +177,7 @@ public class CAtencionAmbulatoria {
                     "¿Está seguro de que desea eliminar la atención #" + encontrado[0].getIdAtencion() + "?");
             if (opcion == JOptionPane.YES_OPTION) {
                 listaAtenciones.remove(encontrado[0]);
+                guardarDatos();
                 encontrado[0] = null;
                 vistaEliminar.mostrarMensaje(
                         "Atención eliminada con éxito.",
@@ -200,5 +209,17 @@ public class CAtencionAmbulatoria {
         VAtencionGeneral vistaGeneral = new VAtencionGeneral(listaAtenciones);
         vistaGeneral.clickBotonCerrar(e -> vistaGeneral.dispose());
         vistaGeneral.setVisible(true);
+    }
+
+    private void guardarDatos() {
+        File directorio = new File(DIR_ARCHIVOS);
+        if (!directorio.exists()) {
+            directorio.mkdirs();
+        }
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(PATH_ARCHIVO))) {
+            oos.writeObject(listaAtenciones);
+        } catch (IOException ex) {
+            System.err.println("Error al guardar " + PATH_ARCHIVO + ": " + ex.getMessage());
+        }
     }
 }

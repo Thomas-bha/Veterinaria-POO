@@ -5,6 +5,7 @@
  */
 package com.mycompany.veterinaria;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
 import com.mycompany.veterinaria.MCliente;
@@ -14,7 +15,9 @@ import java.time.LocalDate;
 /**
 
  */
-public class MMascota {
+public class MMascota implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private String nombre;
     private float peso;
     private String idMascota;

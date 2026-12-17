@@ -4,12 +4,15 @@
  */
 package com.mycompany.veterinaria;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
 /**
 
  */
-public class MCliente extends MPersona {
+public class MCliente extends MPersona implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private LocalDate fechaRegistro;
 

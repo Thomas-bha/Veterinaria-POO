@@ -5,9 +5,13 @@
  */
 package com.mycompany.veterinaria;
 
+import java.io.Serializable;
+
 /*
  */
-public class MProducto {
+public class MProducto implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private int idProducto;  
     private String descripcion;  

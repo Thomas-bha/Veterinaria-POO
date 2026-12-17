@@ -4,10 +4,14 @@
  */
 package com.mycompany.veterinaria;
 
+import java.io.Serializable;
+
 /**
 
  */
-public class MVeterinario extends MPersona {
+public class MVeterinario extends MPersona implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String especialidad;
     private String numeroLicencia;

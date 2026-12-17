@@ -3,6 +3,10 @@ package com.mycompany.veterinaria;
 import java.awt.Component;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -12,6 +16,9 @@ import javax.swing.JOptionPane;
  * Controlador único para ingreso, eliminación y listado general de mascotas.
  */
 public class CMascota {
+
+    private static final String DIR_ARCHIVOS = "ArchivosClinica";
+    private static final String PATH_ARCHIVO = DIR_ARCHIVOS + File.separator + "Mascotas.obj";
 
     private final ArrayList<MMascota> listaMascotas;
 
@@ -78,6 +85,7 @@ public class CMascota {
             nueva.setCliente(cliente);
 
             listaMascotas.add(nueva);
+            guardarDatos();
             vista.mostrarMensaje("Guardado correctamente", "Mensaje", JOptionPane.INFORMATION_MESSAGE);
             vista.dispose();
         });
@@ -138,6 +146,7 @@ public class CMascota {
                     "¿Está seguro de que desea eliminar la mascota " + encontrado[0].getNombre() + "?");
             if (opcion == JOptionPane.YES_OPTION) {
                 listaMascotas.remove(encontrado[0]);
+                guardarDatos();
                 encontrado[0] = null;
                 vistaEliminar.mostrarMensaje(
                         "Mascota eliminada con éxito.",
@@ -169,5 +178,17 @@ public class CMascota {
         VMascotaGeneral vistaGeneral = new VMascotaGeneral(listaMascotas);
         vistaGeneral.clickBotonCerrar(e -> vistaGeneral.dispose());
         vistaGeneral.setVisible(true);
+    }
+
+    private void guardarDatos() {
+        File directorio = new File(DIR_ARCHIVOS);
+        if (!directorio.exists()) {
+            directorio.mkdirs();
+        }
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(PATH_ARCHIVO))) {
+            oos.writeObject(listaMascotas);
+        } catch (IOException ex) {
+            System.err.println("Error al guardar " + PATH_ARCHIVO + ": " + ex.getMessage());
+        }
     }
 }
